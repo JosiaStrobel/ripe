@@ -31,9 +31,19 @@ _Archiv: abgeschlossene Schritte und ältere Notizen, wörtlich aus `progress.md
 - [x] Blöcke ohne Haken (2026-11-18, auf PC und Android getestet): Tippen/Rechtsklick = Menü (Notiz öffnen jetzt nur über Menü), lang drücken 0,5 s = erledigt; Geste in `views/hold_gesture.ts` (Abbruch bei Bewegung > 10 px, Touch-`contextmenu` abgefangen), Füllung von innen nach außen per CSS, Splitter in `views/shatter.ts` / `shards.ts`. Raster-Spalten min. 120 px (statt 180), Matrix-Blöcke 88/115 px. Titel: Silbentrennung (`hyphens: auto`, Obsidian-Sprache); ragt ein Wort trotzdem über (andere Sprache, Linux/Windows-Desktop ohne Wörterbuch), weiche Trennstriche (`views/title_hyphens.ts`, `hyphenate.ts`).
 - [x] Startstufe pro Aufgabe (2026-11-19): Feld `startstufe:: 1–4` (`FIELD.start_level`, `Todo.start_level`), `urgency_in_window(…, start_level)` mit `start_u()`, Matrix-Position `days_to_critical(…, start_level)` = Tage · (1 − s); Auswahl „Startet bei“ im Dialog (dritte Spalte oben), Vorschau berücksichtigt sie; in `format.md` beschrieben. Matrix auf dem Handy: `padding-bottom: 30vh` (`.is-mobile .ripe-matrix`).
 - [x] Fix Lang-Drücken (2026-11-19, auf Android getestet): Nach dem Neuzeichnen landeten der nachfolgende `click` und auf Android das Long-Press-`contextmenu` auf dem nachgerutschten Block. `click` zählt nur nach eigenem `pointerdown` (Tastatur mit `detail 0` erlaubt), `contextmenu` wird bis 2 s nach jedem Touch-/Stift-Druck ignoriert (modulweiter Zeitstempel in `hold_gesture.ts`).
+- [x] Feldnamen auf Englisch (2026-12-04, Konzept 4.8): 8a Migrationsbefehl `migrate-english-fields` (`src/migration/`), 8b Code liest/schreibt nur englische Namen, 8c im echten Vault umgestellt (Ripe 0.2.0, 20 Stellen), Skill `josias-notes` angepasst
 
 ## Notizen
 
 - Ein Wiki-Link im Titel außerhalb von Feldern gilt als Detail-Notiz und wird aus dem Titel entfernt.
 - Beim Bearbeiten wird der Titel vor die Felder gesetzt; Felder und Links behalten ihre Reihenfolge, Alias-Schreibweisen (`faellig`) werden zu `fällig`.
 - Einkaufslisten-Zeilen (`- Artikel`) werden vom Todo-Parser ignoriert; die Einkaufsliste hat einen eigenen Parser (`shopping/parser.ts`).
+
+## Ältere Sitzungsnotizen
+
+### Sitzung vor 2026-11-19
+
+- Beispiel-Datei `Todos.md` im Test-Vault `PluginDev` angelegt (alle Aufgabentypen + eine fehlerhafte Zeile).
+- Beispiel-Datei `Einkaufen.md` im Test-Vault angelegt.
+- Blöcke ohne Haken (lang drücken = erledigt, Zerspringen), schmaler, Silbentrennung im Titel; auf PC und Android getestet (Details in `history.md`).
+- KI-Datei umgestellt: statt `tasks.md` mit berechnetem Stand jetzt `format.md` mit Formatbeschreibung (Schema 5); in Obsidian getestet.

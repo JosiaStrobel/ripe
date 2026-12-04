@@ -230,7 +230,7 @@ Formatregeln:
 **Teilschritte:**
 - ☑ **8a Migrationsbefehl** (umgesetzt 2026-12-04): reine, getestete Tabelle alt → neu in einem eigenen Modul (`src/migration/english_fields.ts`, wird nach der Umstellung entfernt). Ein Befehl „Feldnamen auf Englisch umstellen (einmalig)“ (`migrate-english-fields`) ändert Todo-Datei und Einkaufsdatei zeilenweise über `vault.process` und nur bei echter Änderung. Log-Notizen gibt es noch nicht, sie entstehen gleich englisch. Geändert werden nur Listenpunkte außerhalb von Frontmatter und Code-Blöcken. Frontmatter (`reihenfolge`) wird zeilenweise geändert, ohne `processFrontMatter`. Unsichere Fälle werden übersprungen und gemeldet, z. B. wenn alter und neuer Name in derselben Zeile stehen oder ein `jeden`-Wert nicht verstanden wird.
 - ☑ **8b Code auf Englisch** (umgesetzt 2026-12-04): `FIELD`, `SHOPPING_FIELD`, `ORDER_KEY` und das Schreiben von `schedule` umstellen, den Ausweichnamen `faellig` entfernen und `format.md` anpassen. Dazu Hilfetexte in `src/i18n/`, Beispiele in 4.2, 4.3, 4.6 und 7.3 sowie die Beispieldateien im Test-Vault, letztere per Befehl umgestellt.
-- **8c Termin:** Der Ablauf steht unten.
+- ☑ **8c Termin** (umgesetzt 2026-12-04, Ripe 0.2.0): Ablauf wie unten. Die Plugin-Dateien sind im echten Vault eingecheckt, darum kommen Plugin und umgestellte Daten in einem Commit; Tablet und Handy bekommen beides mit einem Pull (Ripe dabei ausgeschaltet).
 
 **Ablauf am Termin:**
 1. Vorher sind 8a und 8b umgesetzt und im Test-Vault erprobt. Der Befehl ist mehrfach ausführbar und ändert nur, was noch deutsch ist.

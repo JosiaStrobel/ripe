@@ -1,6 +1,6 @@
 {
 	"name": "ripe",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Todos that ripen: hidden until relevant, then increasingly urgent. Plus a quick shopping list.",
 	"main": "main.js",
 	"type": "module",

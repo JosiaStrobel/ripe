@@ -17,12 +17,12 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - [x] Blöcke ohne Haken: Tippen = Menü, lang drücken = erledigt (Füllung + Zerspringen)
 - [x] Startstufe pro Aufgabe (`start-level:: 1–4`), auch in Matrix-Position
 - [ ] Etappe 5: Logs für wiederkehrende Aufgaben
-- [ ] Feldnamen auf Englisch (Konzept 4.8): [x] 8a Migrationsbefehl, [x] 8b Code, [ ] 8c Termin im echten Vault
+- [x] Feldnamen auf Englisch (Konzept 4.8), im echten Vault umgestellt (Ripe 0.2.0)
 
 ## Nächste Schritte
 
 1. Startstufe in Obsidian und auf dem Tablet prüfen (Dialog mit 3 Auswahlfeldern auf dem Handy lesbar?).
-2. 8c: Termin für die Umstellung im echten Vault (Ablauf in Konzept 4.8), danach den Skill `josias-notes` anpassen. Das sollte vor Etappe 5 passieren, damit Log-Notizen gleich englisch entstehen.
+2. Migrationsmodul entfernen (`src/migration/english_fields.ts`, Befehl `migrate-english-fields`), sobald klar ist, dass kein Gerät mehr deutsche Zeilen hat.
 3. Etappe 5 (Logs); Rückgängig muss dann auch den Log-Eintrag entfernen.
 
 ## Offene Punkte und Ideen
@@ -35,7 +35,13 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - Symbolnamen unterscheiden sich zwischen Obsidian-Versionen (z. B. `grid-2x2` fehlt): Kandidatenliste mit `getIcon()` prüfen (`pick_icon` in `overview_view.ts`).
 - Klicks nur über `addEventListener('click')`, nicht `onClickEvent` (reagiert auch auf Rechtsklick via `auxclick`).
 
-## Notizen zur letzten Sitzung (2026-12-04)
+## Notizen zur letzten Sitzung (2026-12-04, Abend)
+
+- 8c erledigt: Ripe 0.2.0 in den echten Vault kopiert, Befehl hat 20 Stellen umgestellt (19 Todo-Zeilen, `category-order`), `git diff` geprüft, Plugin und Daten in einem Commit gepusht. Tablet und Handy: gepullt, Ripe 0.2.0 läuft.
+- Skill `josias-notes` angepasst (englische Feldnamen), als ZIP in claude.ai hochgeladen.
+- Plugin-Dateien liegen im echten Vault im Git-Repo: Tablet und Handy bekommen Plugin und Daten mit demselben Pull.
+
+## Notizen zur Sitzung davor (2026-12-04)
 
 - Umstellung auf englische Feldnamen abgestimmt (Konzept 4.8).
 - 8a gebaut: Befehl `migrate-english-fields` mit reiner Tabelle und Tests (`src/migration/`), dazu `format_schedule` für englische Kalenderregeln; am Desktop getestet.
@@ -47,10 +53,3 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - Fix: Nach Lang-Drücken öffnete der nachgerutschte Block sein Menü; auf Android getestet, funktioniert (Details in `history.md`).
 - Matrix auf dem Handy: Platz unten zum Weiterscrollen.
 - Startstufe eingebaut (Konzept 3.1); Test in Obsidian/Android noch nicht bestätigt.
-
-## Notizen zur Sitzung davor
-
-- Beispiel-Datei `Todos.md` im Test-Vault `PluginDev` angelegt (alle Aufgabentypen + eine fehlerhafte Zeile).
-- Beispiel-Datei `Einkaufen.md` im Test-Vault angelegt.
-- Blöcke ohne Haken (lang drücken = erledigt, Zerspringen), schmaler, Silbentrennung im Titel; auf PC und Android getestet (Details in `history.md`).
-- KI-Datei umgestellt: statt `tasks.md` mit berechnetem Stand jetzt `format.md` mit Formatbeschreibung (Schema 5); in Obsidian getestet.
