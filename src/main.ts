@@ -5,6 +5,8 @@ import { set_language, t } from './i18n';
 import { today } from './parser/date';
 import { DEFAULT_SETTINGS, parse_settings, type PluginSettings } from './settings';
 import { SettingsTab } from './settings_tab';
+import { migrate_shopping_content, migrate_todo_content } from './migration/english_fields';
+import { EnglishFieldsMigration } from './migration/migration_command';
 import { NoteLinker } from './modals/note_linker';
 import { TaskEditor } from './modals/task_editor';
 import { ShoppingActions } from './shopping/shopping_actions';
@@ -29,6 +31,10 @@ export default class MainPlugin extends Plugin {
 		() => this.refresh_views(),
 	);
 	private readonly ai_format = new FormatExportWriter(this.app, () => this.settings);
+	private readonly migration = new EnglishFieldsMigration(this.app, () => [
+		{ file: this.store, migrate: migrate_todo_content },
+		{ file: this.shopping.store, migrate: migrate_shopping_content },
+	]);
 	private readonly refresh_views_debounced = debounce(() => this.refresh_views(), 300, true);
 
 	async onload(): Promise<void> {
@@ -82,6 +88,11 @@ export default class MainPlugin extends Plugin {
 			callback: () => void this.write_ai_format(),
 		});
 		this.ai_format.attach(this);
+		this.addCommand({
+			id: 'migrate-english-fields',
+			name: t('command.migrate_english_fields'),
+			callback: () => void this.migration.run(),
+		});
 
 		this.app.workspace.onLayoutReady(() => this.register_watchers());
 	}

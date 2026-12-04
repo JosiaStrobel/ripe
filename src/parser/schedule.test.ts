@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { format_date, parse_date } from './date';
-import { next_occurrence, parse_schedule, type Schedule } from './schedule';
+import { format_schedule, next_occurrence, parse_schedule, type Schedule } from './schedule';
 
 /** Next occurrence as ISO string, for readable assertions. */
 function next(schedule: Schedule | null, from: string): string {
@@ -42,5 +42,18 @@ describe('next_occurrence', () => {
 		expect(next(parse_schedule('monatlich 16'), '2026-11-16')).toBe('2026-11-16');
 		expect(next(parse_schedule('monatlich 31'), '2027-02-01')).toBe('2027-02-28');
 		expect(next(parse_schedule('monatlich 5'), '2026-12-20')).toBe('2027-01-05');
+	});
+});
+
+describe('format_schedule', () => {
+	it('writes English full names and monthly', () => {
+		const format = (text: string): string | undefined => {
+			const schedule = parse_schedule(text);
+			return schedule ? format_schedule(schedule) : undefined;
+		};
+		expect(format('dienstag')).toBe('tuesday');
+		expect(format('do, mo')).toBe('monday, thursday');
+		expect(format('monatlich 1.')).toBe('monthly 1');
+		expect(format('tuesday')).toBe('tuesday');
 	});
 });

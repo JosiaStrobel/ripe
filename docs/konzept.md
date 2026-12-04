@@ -48,15 +48,15 @@ start ≤ t < kritisch   → u = (t − start) / (kritisch − start)
 t ≥ kritisch           → u = 1 (überfällig)
 ```
 
-Die Übersicht kennt keine Aufgabentypen. Sie arbeitet nur mit `u` (und `wichtig`). Alle Typen unterscheiden sich lediglich darin, wie `start` und `kritisch` berechnet werden.
+Die Übersicht kennt keine Aufgabentypen. Sie arbeitet nur mit `u` (und `importance`). Alle Typen unterscheiden sich lediglich darin, wie `start` und `kritisch` berechnet werden.
 
 Sonderfälle (☑ festgelegt):
-- Wiederkehrend ab Erledigung **ohne `zuletzt`** (noch nie erledigt): sofort sichtbar, u = 0.
-- Fester Kalender **ohne `zuletzt`**: nächster Termin ab heute. Mit `zuletzt`: nächster Termin ab `zuletzt + vorlauf + 1`, damit Erledigen im Vorlauf für den anstehenden Termin zählt.
+- Wiederkehrend ab Erledigung **ohne `last-done`** (noch nie erledigt): sofort sichtbar, u = 0.
+- Fester Kalender **ohne `last-done`**: nächster Termin ab heute. Mit `last-done`: nächster Termin ab `last-done + lead + 1`, damit Erledigen im Vorlauf für den anstehenden Termin zählt.
 - Zeile **ohne Zeitfelder**: immer sichtbar, u = 0.
-- `pausiert_bis`: ausgeblendet, solange heute < `pausiert_bis`.
-- `puffer` > `vorlauf`: start wird auf kritisch begrenzt.
-- ☑ **Startstufe** pro Aufgabe: `startstufe:: 1–4` (Standard 1, wird nur geschrieben, wenn > 1). Die Aufgabe erscheint gleich in dieser Farbstufe: `u = s + (1 − s) · u'` mit `s = (startstufe − 1) / 3` (Stufe 4 = sofort rot). Im Eingabe-Dialog als Auswahl „Startet bei“. In der Matrix verkürzt sie die Tage bis kritisch um denselben Anteil (`Tage · (1 − s)`), damit die Position zur Farbe passt; für solche Aufgaben ist die Achse dann nicht mehr exakt in Tagen.
+- `paused-until`: ausgeblendet, solange heute < `paused-until`.
+- `buffer` > `lead`: start wird auf kritisch begrenzt.
+- ☑ **Startstufe** pro Aufgabe: `start-level:: 1–4` (Standard 1, wird nur geschrieben, wenn > 1). Die Aufgabe erscheint gleich in dieser Farbstufe: `u = s + (1 − s) · u'` mit `s = (start-level − 1) / 3` (Stufe 4 = sofort rot). Im Eingabe-Dialog als Auswahl „Startet bei“. In der Matrix verkürzt sie die Tage bis kritisch um denselben Anteil (`Tage · (1 − s)`), damit die Position zur Farbe passt; für solche Aufgaben ist die Achse dann nicht mehr exakt in Tagen.
 
 **Optional:** eine nichtlineare Kurve, etwa `u' = u^k` mit k > 1, sodass die Dringlichkeit erst langsam und dann schnell steigt. Das kann man global oder pro Aufgabe einstellen.
 
@@ -66,16 +66,16 @@ Der Typ ergibt sich aus den vorhandenen Feldern und muss nicht eigens angegeben 
 
 | Typ | Erkennbar an | start | kritisch |
 |---|---|---|---|
-| **Wiederkehrend ab Erledigung** | `alle` | `zuletzt + alle` | `start + toleranz` |
-| **Wiederkehrend nach festem Kalender** | `jeden` | nächster Termin − `vorlauf` | nächster Termin |
-| **Mit Deadline** | `fällig` | `fällig − vorlauf` | `fällig − puffer` (Standard: puffer = 0) |
-| **Alternd (ohne Deadline)** | `kritisch_nach` | `erstellt` | `erstellt + kritisch_nach` |
+| **Wiederkehrend ab Erledigung** | `every` | `last-done + every` | `start + tolerance` |
+| **Wiederkehrend nach festem Kalender** | `schedule` | nächster Termin − `lead` | nächster Termin |
+| **Mit Deadline** | `due` | `due − lead` | `due − buffer` (Standard: buffer = 0) |
+| **Alternd (ohne Deadline)** | `critical-after` | `created` | `created + critical-after` |
 
 Die beiden Arten der Wiederholung im Detail:
 - **Ab Erledigung:** Blumengießen alle 6 Tage *nach* dem letzten Gießen.
 - **Fester Kalender:** Müll jeden Dienstag, unabhängig davon, wann zuletzt erledigt.
 
-Beispiel Blumengießen (`alle:: 6d`, `toleranz:: 3d`, zuletzt gegossen am Tag 0):
+Beispiel Blumengießen (`every:: 6d`, `tolerance:: 3d`, zuletzt gegossen am Tag 0):
 - Tag 1–5: unsichtbar
 - Tag 6: erscheint (u = 0, grün)
 - Tag 7–8: wird gelb bzw. orange
@@ -83,7 +83,7 @@ Beispiel Blumengießen (`alle:: 6d`, `toleranz:: 3d`, zuletzt gegossen am Tag 0)
 
 ### 3.3 Wichtigkeit
 
-- Wird **manuell** gesetzt, nicht berechnet: `wichtig:: 1–3` (Standard 2).
+- Wird **manuell** gesetzt, nicht berechnet: `importance:: 1–3` (Standard 2).
 - Bleibt so unabhängig von der Dringlichkeit und ergibt die zweite Achse der Matrix.
 
 ### 3.4 Farben
@@ -107,10 +107,10 @@ Beispiel Blumengießen (`alle:: 6d`, `toleranz:: 3d`, zuletzt gegossen am Tag 0)
 ### 4.2 Zeilenformat: benannte Felder (Dataview-Stil)
 
 ```markdown
-- [ ] Blumen gießen [alle:: 6d] [toleranz:: 3d] [zuletzt:: 2026-11-12] [wichtig:: 2] [log:: [[Blumen gießen (Log)]]]
-- [ ] Müll rausbringen [jeden:: dienstag] [zuletzt:: 2026-11-11] [wichtig:: 2]
-- [ ] Flug buchen [fällig:: 2026-12-01] [vorlauf:: 3w] [puffer:: 1w] [wichtig:: 3] [[Lissabon-Reise]]
-- [ ] Anna zurückschreiben [erstellt:: 2026-11-16] [kritisch_nach:: 5d]
+- [ ] Blumen gießen [every:: 6d] [tolerance:: 3d] [last-done:: 2026-11-12] [importance:: 2] [log:: [[Blumen gießen (Log)]]]
+- [ ] Müll rausbringen [schedule:: tuesday] [last-done:: 2026-11-11] [importance:: 2]
+- [ ] Flug buchen [due:: 2026-12-01] [lead:: 3w] [buffer:: 1w] [importance:: 3] [[Lissabon-Reise]]
+- [ ] Anna zurückschreiben [created:: 2026-11-16] [critical-after:: 5d]
 ```
 
 Gründe für dieses Format:
@@ -124,24 +124,24 @@ Gründe für dieses Format:
 
 | Feld | Typ | Bedeutung | Standard |
 |---|---|---|---|
-| `alle` | Dauer | Intervall ab Erledigung | – |
-| `jeden` | Kalenderregel | fester Rhythmus (z. B. `dienstag`, `monatlich 1`) | – |
-| `toleranz` | Dauer | Zeit von „sichtbar“ bis „kritisch“ bei wiederkehrenden Aufgaben | ☑ Pflichtfeld bei `alle` (Eingabe-Dialog schlägt ½ Intervall vor) |
-| `zuletzt` | Datum | letzte Erledigung | – |
-| `fällig` | Datum | Deadline | – |
-| `vorlauf` | Dauer | wie lange vor Termin oder Deadline sichtbar | 0 |
-| `puffer` | Dauer | wie lange vor der Deadline schon rot | 0 |
-| `erstellt` | Datum | Erstellungsdatum (für alternde Aufgaben) | Datum der Erfassung |
-| `kritisch_nach` | Dauer | Alterungsdauer bis rot | – |
-| `wichtig` | 1–3 | Wichtigkeit | 2 |
+| `every` | Dauer | Intervall ab Erledigung | – |
+| `schedule` | Kalenderregel | fester Rhythmus (z. B. `tuesday`, `monthly 1`) | – |
+| `tolerance` | Dauer | Zeit von „sichtbar“ bis „kritisch“ bei wiederkehrenden Aufgaben | ☑ Pflichtfeld bei `every` (Eingabe-Dialog schlägt ½ Intervall vor) |
+| `last-done` | Datum | letzte Erledigung | – |
+| `due` | Datum | Deadline | – |
+| `lead` | Dauer | wie lange vor Termin oder Deadline sichtbar | 0 |
+| `buffer` | Dauer | wie lange vor der Deadline schon rot | 0 |
+| `created` | Datum | Erstellungsdatum (für alternde Aufgaben) | Datum der Erfassung |
+| `critical-after` | Dauer | Alterungsdauer bis rot | – |
+| `importance` | 1–3 | Wichtigkeit | 2 |
 | `log` | Link | Log-Notiz (nur bei wiederkehrenden Aufgaben) | wird automatisch angelegt |
-| `pausiert_bis` | Datum | Aufgabe bis dahin ausblenden (Snooze) | – |
-| `erledigt` | Datum | Erledigungsdatum einmaliger Aufgaben (bei `[x]`) | wird beim Erledigen gesetzt |
+| `paused-until` | Datum | Aufgabe bis dahin ausblenden (Snooze) | – |
+| `done` | Datum | Erledigungsdatum einmaliger Aufgaben (bei `[x]`) | wird beim Erledigen gesetzt |
 
 Formatregeln:
 - **Dauern** werden als `d` / `w` / `m` angegeben (Tage, Wochen, Monate).
 - **Datumsangaben** immer im Format `JJJJ-MM-TT`: eindeutig und richtig sortierbar.
-- ☐ Feldnamen mit Umlaut (`fällig`) mit Dataview testen; falls es Probleme gibt, auf `faellig` ausweichen.
+- Feldnamen sind englisch (4.8); Inhalte wie Titel bleiben deutsch.
 
 ### 4.4 Eingabe-Dialog
 
@@ -151,8 +151,8 @@ Formatregeln:
 - ☑ Der Eingabe-Dialog verknüpft **keine Notizen**; „Notiz anlegen / verknüpfen“ sind eigene Menüaktionen am Block (4.5). Bestehende Links bleiben beim Bearbeiten erhalten.
 - Neue Aufgaben werden ans Ende der Todo-Datei angehängt.
 - ☑ **Dauerfelder** im Dialog als Zahl + Einheit (Tage/Wochen/Monate) mit −/+-Knöpfen; das Zahlenfeld öffnet am Tablett den Ziffernblock. Gespeichert wird weiter der Text (`6d`).
-- ☑ **Vorlauf und Puffer als Datum** (nur Deadline): In derselben Einstellungszeile steht über der Dauer je ein Datumsfeld („sichtbar ab“ bzw. „rot ab“); daraus wird `vorlauf` bzw. `puffer` berechnet (ganze Wochen als `w`, sonst `d`) und umgekehrt. Gespeichert wird nur die Dauer.
-- ☑ **Farbvorschau** im Eingabe-Dialog: ein Kästchen pro Tag, gefärbt mit den aktuellen Einstellungen (Kurve, Stufen), 10 Tage vor bis 3 Tage nach dem Bezugstag (bei Deadlines `fällig`, sonst der kritische Tag; so verschiebt eine Puffer-Änderung die Kästchen nicht). Längere Fenster werden bis zum ersten sichtbaren Tag verlängert (max. 42 Kästchen). Heute, der kritische Tag und ggf. der Fälligkeitstag sind markiert. Nie erledigte wiederkehrende Aufgaben werden so gezeigt, als wären sie heute erledigt.
+- ☑ **Vorlauf und Puffer als Datum** (nur Deadline): In derselben Einstellungszeile steht über der Dauer je ein Datumsfeld („sichtbar ab“ bzw. „rot ab“); daraus wird `lead` bzw. `buffer` berechnet (ganze Wochen als `w`, sonst `d`) und umgekehrt. Gespeichert wird nur die Dauer.
+- ☑ **Farbvorschau** im Eingabe-Dialog: ein Kästchen pro Tag, gefärbt mit den aktuellen Einstellungen (Kurve, Stufen), 10 Tage vor bis 3 Tage nach dem Bezugstag (bei Deadlines `due`, sonst der kritische Tag; so verschiebt eine Puffer-Änderung die Kästchen nicht). Längere Fenster werden bis zum ersten sichtbaren Tag verlängert (max. 42 Kästchen). Heute, der kritische Tag und ggf. der Fälligkeitstag sind markiert. Nie erledigte wiederkehrende Aufgaben werden so gezeigt, als wären sie heute erledigt.
 
 ### 4.5 Detail-Notizen
 
@@ -170,12 +170,12 @@ Formatregeln:
 - Verknüpft über einen **Link in der Zeile** (`[log:: [[…]]]`). Beim Umbenennen passt Obsidian den Link automatisch an.
 - Inhalt: eine Zeile pro Ereignis, Einträge werden nur unten angehängt:
   ```markdown
-  - 2026-11-12 erledigt
-  - 2026-11-19 erledigt – nur Küche
-  - 2026-11-25 übersprungen – hat geregnet
+  - 2026-11-12 done
+  - 2026-11-19 done – nur Küche
+  - 2026-11-25 skipped – hat geregnet
   ```
-- `zuletzt` bleibt trotzdem in der Todo-Zeile, damit die Übersicht schnell bleibt. Das Log ist die Historie, die Zeile der aktuelle Stand.
-- Ereignistypen: `erledigt`, `übersprungen`, `verschoben bis …`. Übersprungen zählt nicht als vergessen.
+- `last-done` bleibt trotzdem in der Todo-Zeile, damit die Übersicht schnell bleibt. Das Log ist die Historie, die Zeile der aktuelle Stand.
+- Ereignistypen: `done`, `skipped`, `postponed until …` (englisch, siehe 4.8). Übersprungen zählt nicht als vergessen.
 - Später möglich:
   - **Statistik**, z. B. „Ø alle 8,3 Tage“,
   - **Vorschlag** „Intervall auf 8 Tage anpassen?“,
@@ -186,15 +186,68 @@ Formatregeln:
 - Für den Anfang reicht eine feste Datei `Todos.md`.
 - Später könnte das Plugin Todos aus mehreren Dateien sammeln (z. B. alle mit einem bestimmten Tag), um nach Bereichen zu trennen (Uni, Haushalt, Projekte). Der Parser sollte darum von Anfang an mit beliebigen Dateien umgehen können.
 
+### 4.8 Feldnamen auf Englisch (abgestimmt 2026-12-04)
+
+**Ziel:** Es gilt die Regel für alle eigenen Plugins (siehe `CLAUDE.md`): Feldnamen und feste Werte, die Ripe liest oder schreibt, sind englisch, in kebab-case und ohne Umlaute. Das betrifft die Inline-Felder in den Zeilen genauso wie das Frontmatter. Umgestellt wird **einmal, an einem Termin, ohne Übergangszeit**. Danach liest Ripe nur noch die englischen Namen, die deutschen kennt nur noch der Migrationsbefehl. Vorbild ist bible-annotating (`docs/bibel-plugin-konzept.md`, Abschnitt „Frontmatter auf Englisch“).
+
+**Felder in Todo-Zeilen:**
+
+| Bisher | Neu |
+|---|---|
+| `alle` | `every` |
+| `jeden` | `schedule` |
+| `toleranz` | `tolerance` |
+| `zuletzt` | `last-done` |
+| `fällig` (Ausweichname `faellig`) | `due` |
+| `vorlauf` | `lead` |
+| `puffer` | `buffer` |
+| `erstellt` | `created` |
+| `kritisch_nach` | `critical-after` |
+| `wichtig` | `importance` |
+| `startstufe` | `start-level` |
+| `log` | `log` (bleibt) |
+| `pausiert_bis` | `paused-until` |
+| `erledigt` | `done` |
+
+**Einkaufsliste:**
+
+| Ort | Bisher | Neu |
+|---|---|---|
+| Artikel-Zeile | `gekauft` | `bought` |
+| Frontmatter | `reihenfolge` | `category-order` (bekommt ein Präfix, weil `order` ein allgemeines Wort ist) |
+
+**Werte von `schedule`:** Ripe schreibt Wochentage englisch und ausgeschrieben (`tuesday`, `monday, thursday`) und den Monatstag als `monthly 1`. Dialog und Schnellerfassung speichern die Regel in dieser Form, auch wenn deutsch oder abgekürzt eingegeben wurde (`dienstag`, `mo, do`). Beim Lesen versteht der Parser deutsche Namen und Kürzel weiterhin, denn das ist Toleranz bei der Eingabe und kein zweites Format. Der Migrationsbefehl wandelt vorhandene Werte um.
+
+**Log-Notizen (Etappe 5, noch nicht umgesetzt):** Die Ereignis-Wörter werden gleich englisch angelegt: `done`, `skipped`, `postponed until …`. Die Kommentare dahinter bleiben Inhalt und damit deutsch. 4.6 zeigt sie schon so.
+
+**Bleibt deutsch (bewusst):**
+- Eingabe-Syntax der Schnellerfassung (`alle 6d`, `jeden dienstag`): Sie wird getippt, aber nie gespeichert.
+- Inhalte: Titel der Aufgaben, Artikel, Kategorien (Überschriften), Datei- und Ordnernamen (`Todos.md`, `Einkaufen.md`).
+- Dauer-Kürzel `d`/`w`/`m` und Datumsformat bleiben unverändert.
+
+**Schema:** Ripe speichert in den Notizen keine `schemaVersion`. Wie bei bible-annotating wirken die neuen Feldnamen selbst wie eine neue Version: Ein altes Plugin erkennt die englischen Felder nicht. Es zeigt die Zeilen dann als fehlerhaft an, schreibt aber nichts kaputt.
+
+**Teilschritte:**
+- ☑ **8a Migrationsbefehl** (umgesetzt 2026-12-04): reine, getestete Tabelle alt → neu in einem eigenen Modul (`src/migration/english_fields.ts`, wird nach der Umstellung entfernt). Ein Befehl „Feldnamen auf Englisch umstellen (einmalig)“ (`migrate-english-fields`) ändert Todo-Datei und Einkaufsdatei zeilenweise über `vault.process` und nur bei echter Änderung. Log-Notizen gibt es noch nicht, sie entstehen gleich englisch. Geändert werden nur Listenpunkte außerhalb von Frontmatter und Code-Blöcken. Frontmatter (`reihenfolge`) wird zeilenweise geändert, ohne `processFrontMatter`. Unsichere Fälle werden übersprungen und gemeldet, z. B. wenn alter und neuer Name in derselben Zeile stehen oder ein `jeden`-Wert nicht verstanden wird.
+- ☑ **8b Code auf Englisch** (umgesetzt 2026-12-04): `FIELD`, `SHOPPING_FIELD`, `ORDER_KEY` und das Schreiben von `schedule` umstellen, den Ausweichnamen `faellig` entfernen und `format.md` anpassen. Dazu Hilfetexte in `src/i18n/`, Beispiele in 4.2, 4.3, 4.6 und 7.3 sowie die Beispieldateien im Test-Vault, letztere per Befehl umgestellt.
+- **8c Termin:** Der Ablauf steht unten.
+
+**Ablauf am Termin:**
+1. Vorher sind 8a und 8b umgesetzt und im Test-Vault erprobt. Der Befehl ist mehrfach ausführbar und ändert nur, was noch deutsch ist.
+2. Tablet und Handy: alles pushen und Ripe **ausschalten**. Sonst zeigt ein altes Plugin nach dem Pull nur Fehlerzeilen, oder ein neues Plugin sieht noch deutsche Zeilen.
+3. Echter Vault am PC: Git-Stand sauber, Plugin aktualisieren, Befehl ausführen, `git diff` gemeinsam prüfen, committen und pushen.
+4. Danach `format.md` neu schreiben lassen und den Skill `josias-notes` anpassen (Felder für Todos und Einkaufsliste).
+5. Tablet und Handy: zuerst das Plugin aktualisieren, dann synchronisieren und Ripe wieder einschalten.
+
 ---
 
 ## 5. Aktionen
 
 | Aktion | Wiederkehrend | Einmalig |
 |---|---|---|
-| **Erledigt** | `zuletzt` = heute, Log-Eintrag | Checkbox `[x]` setzen und `[erledigt:: heute]` anhängen; Zeile bleibt stehen, Übersicht blendet sie aus |
-| **Überspringen** | `zuletzt` = heute, Log-Eintrag „übersprungen“ | – |
-| **Pausieren** (☑ umgesetzt) | Menü „Pausieren …“: Morgen / 3 Tage / 1 Woche / 2 Wochen / Datum → `pausiert_bis`; „Pause aufheben“ entfernt das Feld; mit Rückgängig | wie links |
+| **Erledigt** | `last-done` = heute, Log-Eintrag | Checkbox `[x]` setzen und `[done:: heute]` anhängen; Zeile bleibt stehen, Übersicht blendet sie aus |
+| **Überspringen** | `last-done` = heute, Log-Eintrag `skipped` | – |
+| **Pausieren** (☑ umgesetzt) | Menü „Pausieren …“: Morgen / 3 Tage / 1 Woche / 2 Wochen / Datum → `paused-until`; „Pause aufheben“ entfernt das Feld; mit Rückgängig | wie links |
 
 ☑ **Pause = nur ausblenden:** Das Zeitfenster bleibt unverändert; nach der Pause erscheint die Aufgabe mit der Dringlichkeit, die sie an dem Tag ohnehin hätte (auch rot/überfällig). Kein Einfrieren, kein Neustart; zum Neustart wiederkehrender Aufgaben gibt es „Überspringen“, sonst abhaken.
 
@@ -252,16 +305,16 @@ Eine Datei `Einkaufen.md`. Die Überschriften sind Kategorien in der Reihenfolge
 
 ```markdown
 ## Obst & Gemüse
-- Äpfel [gekauft:: 14]
-- [ ] Bananen [gekauft:: 9]
+- Äpfel [bought:: 14]
+- [ ] Bananen [bought:: 9]
 
 ## Kühlregal
-- [ ] Milch [gekauft:: 31]
-- [x] Joghurt [gekauft:: 12]
-- Butter [gekauft:: 8]
+- [ ] Milch [bought:: 31]
+- [x] Joghurt [bought:: 12]
+- Butter [bought:: 8]
 
 ## Drogerie
-- Spülmittel [gekauft:: 3]
+- Spülmittel [bought:: 3]
 ```
 
 | Zeile | Zustand |
@@ -270,12 +323,12 @@ Eine Datei `Einkaufen.md`. Die Überschriften sind Kategorien in der Reihenfolge
 | `- [ ] Artikel` | auf der aktuellen Liste |
 | `- [x] Artikel` | abgehakt |
 
-- `gekauft` zählt mit, wie oft ein Artikel gekauft wurde. Häufige Artikel stehen im Planen-Modus oben.
-- `gekauft` zählt erst bei „Einkauf fertig“ hoch, nicht schon beim Abhaken. So verfälscht versehentliches Abhaken den Zähler nicht. „Einkauf fertig“ lässt sich rückgängig machen.
+- `bought` zählt mit, wie oft ein Artikel gekauft wurde. Häufige Artikel stehen im Planen-Modus oben.
+- `bought` zählt erst bei „Einkauf fertig“ hoch, nicht schon beim Abhaken. So verfälscht versehentliches Abhaken den Zähler nicht. „Einkauf fertig“ lässt sich rückgängig machen.
 - Nur Listenpunkte ohne Einrückung sind Artikel; anderer Text, eingerückte Punkte, Frontmatter und Codeblöcke bleiben unberührt. Artikel vor der ersten Überschrift gelten als „Ohne Kategorie“.
 - Im Einkaufen-Modus stehen abgehakte Artikel gesammelt ganz am Ende („Im Wagen“).
 - Ein neuer Artikel landet direkt auf der Liste (`- [ ]`) am Ende seiner Kategorie; eine neue Kategorie wird als `##`-Überschrift am Dateiende angelegt. Gibt es den Namen schon (ohne Groß-/Kleinschreibung), wird der vorhandene Artikel auf die Liste gesetzt statt doppelt angelegt.
-- Die Kategorien lassen sich in der Ansicht neu sortieren: Ein Sortiermodus (Knopf in der Kopfzeile) zeigt die Kategorien mit großen ↑/↓-Knöpfen. Diese Lösung ist touchfreundlicher als Drag & Drop. Die Reihenfolge steht als Liste in der Frontmatter (`reihenfolge: [Kühlregal, Obst & Gemüse, …]`); die Überschriften in der Datei bleiben, wo sie sind. So ändert Sortieren nur eine Zeile, was Git-Konflikte vermeidet, und später sind Reihenfolgen pro Laden möglich. Kategorien, die nicht in der Liste stehen (neu oder umbenannt), folgen in Datei-Reihenfolge am Ende. Artikel ohne Kategorie bleiben oben.
+- Die Kategorien lassen sich in der Ansicht neu sortieren: Ein Sortiermodus (Knopf in der Kopfzeile) zeigt die Kategorien mit großen ↑/↓-Knöpfen. Diese Lösung ist touchfreundlicher als Drag & Drop. Die Reihenfolge steht als Liste in der Frontmatter (`category-order: [Kühlregal, Obst & Gemüse, …]`); die Überschriften in der Datei bleiben, wo sie sind. So ändert Sortieren nur eine Zeile, was Git-Konflikte vermeidet, und später sind Reihenfolgen pro Laden möglich. Kategorien, die nicht in der Liste stehen (neu oder umbenannt), folgen in Datei-Reihenfolge am Ende. Artikel ohne Kategorie bleiben oben.
 
 ### 7.4 Ideen für später
 
@@ -326,11 +379,11 @@ Eine Datei `Einkaufen.md`. Die Überschriften sind Kategorien in der Reihenfolge
 
 ## 9. Offene Fragen
 
-- ☑ **Toleranz:** Pflichtfeld pro Aufgabe bei `alle`; ohne `toleranz` ist die Zeile ungültig (wird als Fehler angezeigt). Der Eingabe-Dialog schlägt ½ Intervall vor.
+- ☑ **Toleranz:** Pflichtfeld pro Aufgabe bei `every`; ohne `tolerance` ist die Zeile ungültig (wird als Fehler angezeigt). Der Eingabe-Dialog schlägt ½ Intervall vor.
 - ☑ **Überfällig:** Rot ist das Maximum der Farbe; zusätzlich Anzeige der überfälligen Tage, die auch die Sortierung bestimmen. `urgency` liefert dafür `overdue_days`.
-- ☑ **Erledigte Einmal-Aufgaben:** bleiben als `- [x] … [erledigt:: JJJJ-MM-TT]` stehen. Ein späterer Befehl kann sie in eine Archiv-Datei verschieben.
+- ☑ **Erledigte Einmal-Aufgaben:** bleiben als `- [x] … [done:: JJJJ-MM-TT]` stehen. Ein späterer Befehl kann sie in eine Archiv-Datei verschieben.
 - ☑ **Ein Plugin oder zwei?** Ein Plugin: Die Einkaufsliste ist Teil von Ripe und hat eine eigene Ansicht. Dateizugriff und Rückgängig werden gemeinsam genutzt.
-- ☑ **Kalenderregeln für `jeden`:** erste Version kennt Wochentage (`dienstag`, `mo, do`) und Monatstag (`monatlich 1`). Weitere Formen („jeden 2. Montag“, jährlich) später; der Parser wird dafür erweiterbar gebaut.
+- ☑ **Kalenderregeln für `schedule`:** erste Version kennt Wochentage (`tuesday`, `monday, thursday`; Eingabe auch deutsch und abgekürzt) und Monatstag (`monthly 1`). Weitere Formen („jeden 2. Montag“, jährlich) später; der Parser wird dafür erweiterbar gebaut.
 - ☑ **Layout der Übersicht:** vorerst responsives Raster (auf dem Handy einspaltig), absteigend nach Dringlichkeit. Pro Farbstufe ein eigenes Raster (Rot, Orange, Gelb, Grün, ohne Zeit): jede Farbe beginnt in einer neuen Zeile, Farben mischen sich nie in einer Zeile. Später weitere Anzeigeformen zur Auswahl (z. B. ungruppiertes Raster, Liste, Matrix). Andere Layouts später möglich.
 
 ---

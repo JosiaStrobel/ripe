@@ -20,7 +20,7 @@ const en = {
 	'settings.todo_file.name': 'Todo file',
 	'settings.todo_file.desc': 'Note with one task per line.',
 	'settings.importance.name': 'Default importance',
-	'settings.importance.desc': 'For tasks without "wichtig".',
+	'settings.importance.desc': 'For tasks without "importance".',
 	'settings.importance.low': 'Low',
 	'settings.importance.normal': 'Normal',
 	'settings.importance.high': 'High',
@@ -56,7 +56,7 @@ const en = {
 	'field.tolerance.desc': 'From visible to red.',
 	'field.last_done': 'Last done',
 	'field.schedule': 'Every (calendar)',
-	'field.schedule.desc': 'Weekdays (dienstag; mo, do) or monatlich 1.',
+	'field.schedule.desc': 'Weekdays (tuesday; mon, thu) or monthly 1.',
 	'field.lead': 'Lead time',
 	'field.lead.desc': 'Visible this long before the date.',
 	'field.buffer': 'Buffer',
@@ -162,6 +162,15 @@ const en = {
 	'command.write_ai_format_file': 'Write format file for AI tools',
 	'notice.ai_format_file_written': 'Format file written: {path}',
 	'notice.ai_format_file_failed': 'Could not write the format file, see console.',
+	'command.migrate_english_fields': 'Switch field names to English (one-time)',
+	'notice.migrate_done': 'Field names switched to English: {count} lines changed.',
+	'notice.migrate_nothing': 'Nothing to switch, all field names are already English.',
+	'notice.migrate_skipped': '{count} lines skipped, please fix by hand:',
+	'notice.migrate_problem': '{path}, line {line}: {reason}',
+	'notice.migrate_more': 'More in the console.',
+	'notice.migrate_failed': 'Switching the field names failed, see console.',
+	'migration.problem.duplicate_key': 'old and new name side by side',
+	'migration.problem.unknown_schedule': 'calendar rule not understood',
 } as const;
 
 export type MessageKey = keyof typeof en;

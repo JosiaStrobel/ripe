@@ -22,7 +22,7 @@ const de: Messages = {
 	'settings.todo_file.name': 'Todo-Datei',
 	'settings.todo_file.desc': 'Notiz mit einer Aufgabe pro Zeile.',
 	'settings.importance.name': 'Standard-Wichtigkeit',
-	'settings.importance.desc': 'Für Aufgaben ohne „wichtig“.',
+	'settings.importance.desc': 'Für Aufgaben ohne „importance“.',
 	'settings.importance.low': 'Niedrig',
 	'settings.importance.normal': 'Normal',
 	'settings.importance.high': 'Hoch',
@@ -164,6 +164,15 @@ const de: Messages = {
 	'command.write_ai_format_file': 'Formatdatei für KI-Werkzeuge schreiben',
 	'notice.ai_format_file_written': 'Formatdatei geschrieben: {path}',
 	'notice.ai_format_file_failed': 'Formatdatei konnte nicht geschrieben werden, siehe Konsole.',
+	'command.migrate_english_fields': 'Feldnamen auf Englisch umstellen (einmalig)',
+	'notice.migrate_done': 'Feldnamen auf Englisch umgestellt: {count} Zeilen geändert.',
+	'notice.migrate_nothing': 'Nichts umzustellen, alle Feldnamen sind schon englisch.',
+	'notice.migrate_skipped': '{count} Zeilen übersprungen, bitte von Hand korrigieren:',
+	'notice.migrate_problem': '{path}, Zeile {line}: {reason}',
+	'notice.migrate_more': 'Weitere in der Konsole.',
+	'notice.migrate_failed': 'Umstellen der Feldnamen fehlgeschlagen, siehe Konsole.',
+	'migration.problem.duplicate_key': 'alter und neuer Name nebeneinander',
+	'migration.problem.unknown_schedule': 'Kalenderregel nicht verstanden',
 };
 
 export default de;

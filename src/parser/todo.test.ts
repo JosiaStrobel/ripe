@@ -29,7 +29,7 @@ describe('parse_todo', () => {
 
 	it('parses a recurring task (after completion)', () => {
 		const todo = parse(
-			'- [ ] Blumen gießen [alle:: 6d] [toleranz:: 3d] [zuletzt:: 2026-11-12] [wichtig:: 2] [log:: [[Blumen gießen (Log)]]]',
+			'- [ ] Blumen gießen [every:: 6d] [tolerance:: 3d] [last-done:: 2026-11-12] [importance:: 2] [log:: [[Blumen gießen (Log)]]]',
 		);
 		expect(todo.title).toBe('Blumen gießen');
 		expect(todo.log).toBe('Blumen gießen (Log)');
@@ -43,20 +43,20 @@ describe('parse_todo', () => {
 	});
 
 	it('requires a tolerance for interval tasks', () => {
-		const todo = parse('- [ ] Gießen [alle:: 6d]');
+		const todo = parse('- [ ] Gießen [every:: 6d]');
 		expect(todo.timing.kind).toBe('none');
-		expect(todo.errors).toEqual([{ code: 'missing_field', field: 'toleranz' }]);
+		expect(todo.errors).toEqual([{ code: 'missing_field', field: 'tolerance' }]);
 	});
 
 	it('parses a calendar task', () => {
-		const todo = parse('- [ ] Müll rausbringen [jeden:: dienstag] [zuletzt:: 2026-11-11]');
+		const todo = parse('- [ ] Müll rausbringen [schedule:: dienstag] [last-done:: 2026-11-11]');
 		expect(todo.timing).toMatchObject({ kind: 'calendar', schedule: { kind: 'weekly', weekdays: [2] } });
 		expect(todo.importance).toBe(2);
 	});
 
-	it('parses a deadline task with note link and accepts "faellig"', () => {
+	it('parses a deadline task with note link', () => {
 		const todo = parse(
-			'- [ ] Flug buchen [faellig:: 2026-12-01] [vorlauf:: 3w] [puffer:: 1w] [wichtig:: 3] [[Lissabon-Reise]]',
+			'- [ ] Flug buchen [due:: 2026-12-01] [lead:: 3w] [buffer:: 1w] [importance:: 3] [[Lissabon-Reise]]',
 		);
 		expect(todo.title).toBe('Flug buchen');
 		expect(todo.note).toBe('Lissabon-Reise');
@@ -70,7 +70,7 @@ describe('parse_todo', () => {
 	});
 
 	it('parses an aging task', () => {
-		const todo = parse('- [ ] Anna zurückschreiben [erstellt:: 2026-11-16] [kritisch_nach:: 5d]');
+		const todo = parse('- [ ] Anna zurückschreiben [created:: 2026-11-16] [critical-after:: 5d]');
 		expect(todo.timing).toEqual({
 			kind: 'aging',
 			created: parse_date('2026-11-16'),
@@ -79,15 +79,15 @@ describe('parse_todo', () => {
 	});
 
 	it('reports invalid values and conflicting kinds', () => {
-		const todo = parse('- [ ] X [fällig:: bald] [kritisch_nach:: 5d] [wichtig:: 7]');
+		const todo = parse('- [ ] X [due:: bald] [critical-after:: 5d] [importance:: 7]');
 		expect(todo.timing.kind).toBe('none');
 		expect(todo.importance).toBe(2);
 		expect(todo.errors).toContainEqual({ code: 'conflicting_kinds' });
-		expect(todo.errors).toContainEqual({ code: 'invalid_value', field: 'wichtig' });
+		expect(todo.errors).toContainEqual({ code: 'invalid_value', field: 'importance' });
 	});
 
 	it('reads done state, completion date and snooze', () => {
-		const todo = parse('  * [x] Erledigt [erledigt:: 2026-11-16] [pausiert_bis:: 2026-11-20]');
+		const todo = parse('  * [x] Erledigt [done:: 2026-11-16] [paused-until:: 2026-11-20]');
 		expect(todo.done).toBe(true);
 		expect(todo.done_on).toBe(parse_date('2026-11-16'));
 		expect(todo.paused_until).toBe(parse_date('2026-11-20'));
@@ -95,7 +95,7 @@ describe('parse_todo', () => {
 	});
 
 	it('keeps the raw line and unknown fields untouched', () => {
-		const line = '- [ ] Etwas [eigenes:: feld] [alle:: 1w] [toleranz:: 2d]';
+		const line = '- [ ] Etwas [eigenes:: feld] [every:: 1w] [tolerance:: 2d]';
 		const todo = parse(line);
 		expect(todo.raw).toBe(line);
 		expect(todo.title).toBe('Etwas');

@@ -22,16 +22,16 @@ function levels(line: string, curve = 1): string {
 describe('preview_days', () => {
 	it('shows 10 days before and 3 after the critical day', () => {
 		// start = today, critical = today + 6
-		expect(levels('- [ ] A [erstellt:: 2026-11-16] [kritisch_nach:: 6d]')).toBe('....0011223333');
+		expect(levels('- [ ] A [created:: 2026-11-16] [critical-after:: 6d]')).toBe('....0011223333');
 	});
 
 	it('changes with the curve', () => {
-		expect(levels('- [ ] A [erstellt:: 2026-11-16] [kritisch_nach:: 6d]', 2)).toBe('....0000123333');
+		expect(levels('- [ ] A [created:: 2026-11-16] [critical-after:: 6d]', 2)).toBe('....0000123333');
 	});
 
 	it('extends to the first visible day for long windows', () => {
 		const preview = preview_days(
-			timing('- [ ] F [fällig:: 2026-12-01] [vorlauf:: 3w] [puffer:: 1w]'),
+			timing('- [ ] F [due:: 2026-12-01] [lead:: 3w] [buffer:: 1w]'),
 			TODAY,
 			LINEAR,
 		);
@@ -44,7 +44,7 @@ describe('preview_days', () => {
 	it('keeps the days fixed when only the buffer changes', () => {
 		const range = (buffer: string): number[] | undefined =>
 			preview_days(
-				timing(`- [ ] F [fällig:: 2026-11-26] [vorlauf:: 1w] [puffer:: ${buffer}]`),
+				timing(`- [ ] F [due:: 2026-11-26] [lead:: 1w] [buffer:: ${buffer}]`),
 				TODAY,
 				LINEAR,
 			)?.days.map((d) => d.day);
@@ -54,13 +54,13 @@ describe('preview_days', () => {
 	});
 
 	it('caps very long windows', () => {
-		const preview = preview_days(timing('- [ ] S [fällig:: 2027-05-31] [vorlauf:: 2m]'), TODAY, LINEAR);
+		const preview = preview_days(timing('- [ ] S [due:: 2027-05-31] [lead:: 2m]'), TODAY, LINEAR);
 		expect(preview?.days).toHaveLength(42);
 		expect(preview?.days[38]?.day).toBe(parse_date('2027-05-31'));
 	});
 
 	it('previews never-done intervals as done today', () => {
-		const preview = preview_days(timing('- [ ] G [alle:: 6d] [toleranz:: 3d]'), TODAY, LINEAR);
+		const preview = preview_days(timing('- [ ] G [every:: 6d] [tolerance:: 3d]'), TODAY, LINEAR);
 		expect(preview?.window).toEqual({ start: TODAY + 6, critical: TODAY + 9 });
 	});
 

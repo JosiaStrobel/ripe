@@ -11,7 +11,7 @@ export interface PluginSettings {
 	todoFile: string;
 	/** Vault path of the shopping list file. */
 	shoppingFile: string;
-	/** Importance for lines without `wichtig` (1–3). */
+	/** Importance for lines without `importance` (1–3). */
 	defaultImportance: number;
 	/** Urgency curve exponent k (u' = u^k); 1 = linear. */
 	curveExponent: number;

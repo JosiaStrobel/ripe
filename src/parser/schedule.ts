@@ -1,8 +1,9 @@
 import { day_from_parts, day_to_parts, days_in_month, weekday, type Day } from './date';
 
 /**
- * Calendar rule of the `jeden` field. First version: weekdays ("dienstag", "mo, do")
- * and day of month ("monatlich 1"). New kinds are added to the union and the parser.
+ * Calendar rule of the `schedule` field. First version: weekdays ("tuesday", "mo, do")
+ * and day of month ("monthly 1"); German names are accepted as input.
+ * New kinds are added to the union and the parser.
  */
 export type Schedule =
 	| { kind: 'weekly'; weekdays: number[] } // ISO weekdays 1–7, sorted
@@ -21,7 +22,16 @@ const WEEKDAYS: Readonly<Record<string, number>> = {
 
 const MONTHLY = /^(?:monatlich|monthly)\s+(\d{1,2})\.?$/;
 
-/** Parse a `jeden` value; null if not understood. */
+/** Written weekday names, index = ISO weekday − 1. */
+const WEEKDAY_NAMES = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+
+/** Canonical stored form: "tuesday", "monday, thursday" or "monthly 1". */
+export function format_schedule(schedule: Schedule): string {
+	if (schedule.kind === 'monthly') return `monthly ${schedule.day_of_month}`;
+	return schedule.weekdays.map((day) => WEEKDAY_NAMES[day - 1] ?? '').join(', ');
+}
+
+/** Parse a `schedule` value; null if not understood. */
 export function parse_schedule(text: string): Schedule | null {
 	const value = text.trim().toLowerCase();
 	const monthly = MONTHLY.exec(value);

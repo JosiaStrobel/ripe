@@ -4,13 +4,13 @@ import { parse_shopping } from './parser';
 
 describe('read_order', () => {
 	it('reads a list of names', () => {
-		expect(read_order({ reihenfolge: ['Brot', 'Obst', 7] })).toEqual(['Brot', 'Obst', '7']);
+		expect(read_order({ 'category-order': ['Brot', 'Obst', 7] })).toEqual(['Brot', 'Obst', '7']);
 	});
 
 	it('returns null for missing or invalid values', () => {
 		expect(read_order(null)).toBeNull();
 		expect(read_order({})).toBeNull();
-		expect(read_order({ reihenfolge: 'Brot' })).toBeNull();
+		expect(read_order({ 'category-order': 'Brot' })).toBeNull();
 	});
 });
 

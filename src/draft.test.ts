@@ -26,21 +26,28 @@ describe('new tasks', () => {
 		draft.title = 'Anna zurückschreiben';
 		draft.values.critical_after = '5d';
 		expect(apply_draft(null, draft, 2)).toBe(
-			'- [ ] Anna zurückschreiben [erstellt:: 2026-11-16] [kritisch_nach:: 5d]',
+			'- [ ] Anna zurückschreiben [created:: 2026-11-16] [critical-after:: 5d]',
 		);
+	});
+
+	it('stores calendar rules in canonical English', () => {
+		const draft = empty_draft('calendar', TODAY, 2);
+		draft.title = 'Müll';
+		draft.values.schedule = 'do, Mo';
+		expect(apply_draft(null, draft, 2)).toBe('- [ ] Müll [schedule:: monday, thursday]');
 	});
 
 	it('writes importance only if it differs from the default', () => {
 		const draft: TaskDraft = { title: 'X', kind: 'deadline', values: { due: '2026-12-01' }, importance: 3, start_level: 1 };
-		expect(apply_draft(null, draft, 2)).toBe('- [ ] X [fällig:: 2026-12-01] [wichtig:: 3]');
+		expect(apply_draft(null, draft, 2)).toBe('- [ ] X [due:: 2026-12-01] [importance:: 3]');
 		draft.importance = 2;
-		expect(apply_draft(null, draft, 2)).toBe('- [ ] X [fällig:: 2026-12-01]');
+		expect(apply_draft(null, draft, 2)).toBe('- [ ] X [due:: 2026-12-01]');
 	});
 
 	it('writes the start level only above 1 and removes it again', () => {
 		const draft: TaskDraft = { title: 'X', kind: 'none', values: {}, importance: 2, start_level: 3 };
 		const line = apply_draft(null, draft, 2);
-		expect(line).toBe('- [ ] X [startstufe:: 3]');
+		expect(line).toBe('- [ ] X [start-level:: 3]');
 		expect(draft_of(line).start_level).toBe(3);
 		draft.start_level = 1;
 		expect(apply_draft(line, draft, 2)).toBe('- [ ] X');
@@ -60,7 +67,7 @@ describe('new tasks', () => {
 
 describe('editing', () => {
 	const line =
-		'  - [ ] Flug buchen [faellig:: 2026-12-01] [vorlauf:: 3w] [eigenes:: ja] [[Reise]] [log:: [[L]]]';
+		'  - [ ] Flug buchen [due:: 2026-12-01] [lead:: 3w] [eigenes:: ja] [[Reise]] [log:: [[L]]]';
 
 	it('reads a draft from a line', () => {
 		expect(draft_of(line)).toEqual({
@@ -72,11 +79,9 @@ describe('editing', () => {
 		});
 	});
 
-	it('round-trips a line, only normalizing alias keys', () => {
-		expect(apply_draft(line, draft_of(line), 2)).toBe(
-			'  - [ ] Flug buchen [vorlauf:: 3w] [eigenes:: ja] [[Reise]] [log:: [[L]]] [fällig:: 2026-12-01]',
-		);
-		const plain = '- [x] A [fällig:: 2026-12-01] [[N]] [wichtig:: 2]';
+	it('round-trips a line unchanged', () => {
+		expect(apply_draft(line, draft_of(line), 2)).toBe(line);
+		const plain = '- [x] A [due:: 2026-12-01] [[N]] [importance:: 2]';
 		expect(apply_draft(plain, draft_of(plain), 2)).toBe(plain);
 	});
 
@@ -86,12 +91,12 @@ describe('editing', () => {
 		draft.kind = 'aging';
 		draft.values = { ...draft.values, created: '2026-11-16', critical_after: '1w' };
 		expect(apply_draft(line, draft, 2)).toBe(
-			'  - [ ] Flug früher buchen [eigenes:: ja] [[Reise]] [log:: [[L]]] [erstellt:: 2026-11-16] [kritisch_nach:: 1w]',
+			'  - [ ] Flug früher buchen [eigenes:: ja] [[Reise]] [log:: [[L]]] [created:: 2026-11-16] [critical-after:: 1w]',
 		);
 	});
 
 	it('detects the kind of invalid lines', () => {
-		expect(draft_of('- [ ] G [alle:: 6d]').kind).toBe('interval');
+		expect(draft_of('- [ ] G [every:: 6d]').kind).toBe('interval');
 	});
 });
 
@@ -101,7 +106,7 @@ describe('validate_draft', () => {
 		draft.values.every = '6d';
 		expect(validate_draft(draft, 2)).toEqual([
 			{ code: 'missing_field', field: 'title' },
-			{ code: 'missing_field', field: 'toleranz' },
+			{ code: 'missing_field', field: 'tolerance' },
 		]);
 	});
 

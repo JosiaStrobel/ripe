@@ -118,7 +118,7 @@ export function compare_urgency(a: Urgency, b: Urgency): number {
 export interface HiddenInfo {
 	/** First day the task becomes visible. */
 	until: Day;
-	/** True if hidden by `pausiert_bis` (snooze), false if its window has not started. */
+	/** True if hidden by `paused-until` (snooze), false if its window has not started. */
 	paused: boolean;
 }
 

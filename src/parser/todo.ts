@@ -5,24 +5,21 @@ import { parse_schedule, type Schedule } from './schedule';
 
 /** Field keys as written in the file (German, see docs/konzept.md 4.3). */
 export const FIELD = {
-	every: 'alle',
-	schedule: 'jeden',
-	tolerance: 'toleranz',
-	last_done: 'zuletzt',
-	due: 'fällig',
-	lead: 'vorlauf',
-	buffer: 'puffer',
-	created: 'erstellt',
-	critical_after: 'kritisch_nach',
-	importance: 'wichtig',
-	start_level: 'startstufe',
+	every: 'every',
+	schedule: 'schedule',
+	tolerance: 'tolerance',
+	last_done: 'last-done',
+	due: 'due',
+	lead: 'lead',
+	buffer: 'buffer',
+	created: 'created',
+	critical_after: 'critical-after',
+	importance: 'importance',
+	start_level: 'start-level',
 	log: 'log',
-	paused_until: 'pausiert_bis',
-	done: 'erledigt',
+	paused_until: 'paused-until',
+	done: 'done',
 } as const;
-
-/** Alternative spellings accepted when reading; writing always uses FIELD. */
-export const ALIASES: Readonly<Record<string, string>> = { faellig: FIELD.due };
 
 /** Task kind, derived from which fields are present. */
 export type TodoKind = 'interval' | 'calendar' | 'deadline' | 'aging' | 'none';
@@ -81,13 +78,12 @@ export const KIND_FIELDS: ReadonlyArray<[TodoKind, string]> = [
 	['aging', FIELD.critical_after],
 ];
 
-/** Collect field values by canonical key (first occurrence wins). */
+/** Collect field values by normalized key (first occurrence wins). */
 export function field_map(line: string): Map<string, string> {
 	const map = new Map<string, string>();
 	for (const field of parse_fields(line)) {
 		const key = normalize_key(field.key);
-		const canonical = ALIASES[key] ?? key;
-		if (!map.has(canonical)) map.set(canonical, field.value);
+		if (!map.has(key)) map.set(key, field.value);
 	}
 	return map;
 }

@@ -1,8 +1,8 @@
 import { format_date, parse_date, type Day } from './parser/date';
 import { add_duration, format_duration, parse_duration } from './parser/duration';
 import { free_links, parse_fields, remove_field, set_field } from './parser/fields';
+import { format_schedule, parse_schedule } from './parser/schedule';
 import {
-	ALIASES,
 	FIELD,
 	field_map,
 	KIND_FIELDS,
@@ -61,7 +61,7 @@ const MANAGED_FIELDS: readonly DraftField[] = [
 	'last_done',
 ];
 
-/** Draft field for a stored field key (e.g. "toleranz" → "tolerance"). */
+/** Draft field for a stored field key (e.g. "last-done" → "last_done"). */
 export function draft_field_for_key(key: string | undefined): DraftField | undefined {
 	return MANAGED_FIELDS.find((name) => FIELD[name] === key);
 }
@@ -111,13 +111,16 @@ function replace_title(line: string, title: string): string {
 	return [match[1], title.trim(), ...kept.map((k) => k.text)].filter((s) => s).join(' ');
 }
 
-/** Set or remove a field, writing the canonical key (alias spellings are replaced). */
+/** Set or remove a field. */
 function put_field(line: string, key: string, value: string | undefined): string {
-	let result = line;
-	for (const [alias, canonical] of Object.entries(ALIASES)) {
-		if (canonical === key) result = remove_field(result, alias);
-	}
-	return value ? set_field(result, key, value) : remove_field(result, key);
+	return value ? set_field(line, key, value) : remove_field(line, key);
+}
+
+/** Stored form of a draft value: calendar rules in canonical English, others as typed. */
+function stored_value(name: DraftField, value: string | undefined): string | undefined {
+	if (name !== 'schedule' || !value) return value;
+	const schedule = parse_schedule(value);
+	return schedule ? format_schedule(schedule) : value;
 }
 
 /**
@@ -130,7 +133,7 @@ export function apply_draft(line: string | null, draft: TaskDraft, default_impor
 	const own = KIND_DRAFT_FIELDS[draft.kind];
 	for (const name of MANAGED_FIELDS) {
 		const value = own.includes(name) ? draft.values[name]?.trim() : undefined;
-		result = put_field(result, FIELD[name], value);
+		result = put_field(result, FIELD[name], stored_value(name, value));
 	}
 	const had_importance = field_map(result).has(FIELD.importance);
 	if (had_importance || draft.importance !== default_importance) {

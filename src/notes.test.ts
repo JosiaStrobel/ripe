@@ -4,8 +4,8 @@ import { parse_todo } from './parser/todo';
 
 describe('set_note_link', () => {
 	it('appends a link and the parser finds it as note', () => {
-		const line = set_note_link('- [ ] Flug buchen [fällig:: 2026-12-01] [log:: [[L]]]  ', 'Reise');
-		expect(line).toBe('- [ ] Flug buchen [fällig:: 2026-12-01] [log:: [[L]]] [[Reise]]');
+		const line = set_note_link('- [ ] Flug buchen [due:: 2026-12-01] [log:: [[L]]]  ', 'Reise');
+		expect(line).toBe('- [ ] Flug buchen [due:: 2026-12-01] [log:: [[L]]] [[Reise]]');
 		expect(parse_todo(line, { default_importance: 2 })?.note).toBe('Reise');
 	});
 

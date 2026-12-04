@@ -8,13 +8,13 @@ import {
 	wiki_link_target,
 } from './fields';
 
-const LINE = '- [ ] Blumen gießen [alle:: 6d] [log:: [[Blumen gießen (Log)|Log]]] [[Notiz]] [x:: 1]';
+const LINE = '- [ ] Blumen gießen [every:: 6d] [log:: [[Blumen gießen (Log)|Log]]] [[Notiz]] [x:: 1]';
 
 describe('fields', () => {
 	it('finds fields, including values with wiki links', () => {
 		const fields = parse_fields(LINE);
 		expect(fields.map((f) => [f.key, f.value])).toEqual([
-			['alle', '6d'],
+			['every', '6d'],
 			['log', '[[Blumen gießen (Log)|Log]]'],
 			['x', '1'],
 		]);
@@ -29,11 +29,11 @@ describe('fields', () => {
 	});
 
 	it('matches keys case-insensitively', () => {
-		expect(find_field('x [Alle:: 6d]', 'alle')?.value).toBe('6d');
+		expect(find_field('x [Every:: 6d]', 'every')?.value).toBe('6d');
 	});
 
 	it('sets an existing field in place and keeps everything else', () => {
-		expect(set_field(LINE, 'alle', '7d')).toBe(LINE.replace('[alle:: 6d]', '[alle:: 7d]'));
+		expect(set_field(LINE, 'every', '7d')).toBe(LINE.replace('[every:: 6d]', '[every:: 7d]'));
 	});
 
 	it('appends a missing field', () => {
@@ -47,7 +47,7 @@ describe('fields', () => {
 	});
 
 	it('strips fields from text', () => {
-		expect(strip_fields('Flug  buchen [fällig:: 2026-12-01] [[Reise]]')).toBe('Flug buchen [[Reise]]');
+		expect(strip_fields('Flug  buchen [due:: 2026-12-01] [[Reise]]')).toBe('Flug buchen [[Reise]]');
 	});
 
 	it('extracts wiki link targets', () => {

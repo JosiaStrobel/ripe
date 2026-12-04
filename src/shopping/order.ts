@@ -1,7 +1,7 @@
 import { ORDER_KEY, type ShoppingCategory } from './parser';
 
 /**
- * Category order (store order) from the frontmatter key `reihenfolge`.
+ * Category order (store order) from the frontmatter key `category-order`.
  * Only the order list changes when sorting; the headings stay where they are in the file.
  */
 

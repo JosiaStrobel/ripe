@@ -7,7 +7,7 @@ import { FIELD, type Todo } from './parser/todo';
  * only the affected fields or the checkbox change.
  */
 
-/** True for recurring tasks (completion updates `zuletzt` instead of the checkbox). */
+/** True for recurring tasks (completion updates `last-done` instead of the checkbox). */
 export function is_recurring(todo: Todo): boolean {
 	return todo.timing.kind === 'interval' || todo.timing.kind === 'calendar';
 }
@@ -17,7 +17,7 @@ export function set_status(line: string, status: string): string {
 	return line.replace(/^(\s*[-*+]\s+\[).(\])/, `$1${status}$2`);
 }
 
-/** Mark a task done: recurring → `zuletzt` = today; one-time → `[x]` + `erledigt`. */
+/** Mark a task done: recurring → `last-done` = today; one-time → `[x]` + `done`. */
 export function complete_line(todo: Todo, today: Day): string {
 	const date = format_date(today);
 	if (is_recurring(todo)) return set_field(todo.raw, FIELD.last_done, date);
@@ -58,7 +58,7 @@ export function pause_line(todo: Todo, until: Day): string {
 	return set_field(todo.raw, FIELD.paused_until, format_date(until));
 }
 
-/** End a snooze: remove `pausiert_bis`. */
+/** End a snooze: remove `paused-until`. */
 export function unpause_line(todo: Todo): string {
 	return remove_field(todo.raw, FIELD.paused_until);
 }

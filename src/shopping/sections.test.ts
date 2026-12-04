@@ -4,9 +4,9 @@ import { plan_sections, shop_sections } from './sections';
 
 const file = [
 	'## Obst',
-	'- Bananen [gekauft:: 2]',
-	'- [ ] Äpfel [gekauft:: 9]',
-	'- Birnen [gekauft:: 2]',
+	'- Bananen [bought:: 2]',
+	'- [ ] Äpfel [bought:: 9]',
+	'- Birnen [bought:: 2]',
 	'## Kühlregal',
 	'- [x] Joghurt',
 	'- Butter',

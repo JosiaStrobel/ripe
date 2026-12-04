@@ -10,13 +10,13 @@ describe('parse_item', () => {
 	});
 
 	it('reads name and bought count', () => {
-		const item = parse_item('- [ ] Milch [gekauft:: 31]', 4);
+		const item = parse_item('- [ ] Milch [bought:: 31]', 4);
 		expect(item).toMatchObject({ name: 'Milch', bought: 31, line_no: 4 });
 	});
 
 	it('treats a missing or invalid count as 0', () => {
 		expect(parse_item('- Milch', 0)?.bought).toBe(0);
-		expect(parse_item('- Milch [gekauft:: viel]', 0)?.bought).toBe(0);
+		expect(parse_item('- Milch [bought:: viel]', 0)?.bought).toBe(0);
 	});
 
 	it('ignores nested items, empty items and other text', () => {
@@ -33,7 +33,7 @@ describe('parse_shopping', () => {
 		'---',
 		'- Brot',
 		'## Obst & Gemüse',
-		'- Äpfel [gekauft:: 14]',
+		'- Äpfel [bought:: 14]',
 		'- [ ] Bananen',
 		'',
 		'## Kühlregal',

@@ -14,23 +14,23 @@ function todo(line: string): Todo {
 
 describe('complete_line', () => {
 	it('updates zuletzt for recurring tasks', () => {
-		expect(complete_line(todo('- [ ] A [alle:: 6d] [toleranz:: 3d] [zuletzt:: 2026-11-01]'), TODAY)).toBe(
-			'- [ ] A [alle:: 6d] [toleranz:: 3d] [zuletzt:: 2026-11-16]',
+		expect(complete_line(todo('- [ ] A [every:: 6d] [tolerance:: 3d] [last-done:: 2026-11-01]'), TODAY)).toBe(
+			'- [ ] A [every:: 6d] [tolerance:: 3d] [last-done:: 2026-11-16]',
 		);
-		expect(complete_line(todo('- [ ] Müll [jeden:: di]'), TODAY)).toBe(
-			'- [ ] Müll [jeden:: di] [zuletzt:: 2026-11-16]',
+		expect(complete_line(todo('- [ ] Müll [schedule:: di]'), TODAY)).toBe(
+			'- [ ] Müll [schedule:: di] [last-done:: 2026-11-16]',
 		);
 	});
 
 	it('checks one-time tasks and records the date', () => {
-		expect(complete_line(todo('  * [ ] Flug [fällig:: 2026-12-01] [[Reise]]'), TODAY)).toBe(
-			'  * [x] Flug [fällig:: 2026-12-01] [[Reise]] [erledigt:: 2026-11-16]',
+		expect(complete_line(todo('  * [ ] Flug [due:: 2026-12-01] [[Reise]]'), TODAY)).toBe(
+			'  * [x] Flug [due:: 2026-12-01] [[Reise]] [done:: 2026-11-16]',
 		);
 	});
 
 	it('skips recurring tasks like completing them', () => {
-		expect(skip_line(todo('- [ ] Müll [jeden:: di]'), TODAY)).toBe(
-			'- [ ] Müll [jeden:: di] [zuletzt:: 2026-11-16]',
+		expect(skip_line(todo('- [ ] Müll [schedule:: di]'), TODAY)).toBe(
+			'- [ ] Müll [schedule:: di] [last-done:: 2026-11-16]',
 		);
 	});
 });
@@ -60,13 +60,13 @@ describe('replace_line', () => {
 
 describe('pause', () => {
 	it('sets and replaces the snooze date', () => {
-		const line = '- [ ] Anna [erstellt:: 2026-11-10] [kritisch_nach:: 5d]';
+		const line = '- [ ] Anna [created:: 2026-11-10] [critical-after:: 5d]';
 		const paused = pause_line(todo(line), TODAY + 4);
-		expect(paused).toBe(`${line} [pausiert_bis:: 2026-11-20]`);
-		expect(pause_line(todo(paused), TODAY + 1)).toBe(`${line} [pausiert_bis:: 2026-11-17]`);
+		expect(paused).toBe(`${line} [paused-until:: 2026-11-20]`);
+		expect(pause_line(todo(paused), TODAY + 1)).toBe(`${line} [paused-until:: 2026-11-17]`);
 	});
 
 	it('removes the snooze date', () => {
-		expect(unpause_line(todo('- [ ] A [pausiert_bis:: 2026-11-20] [wichtig:: 3]'))).toBe('- [ ] A [wichtig:: 3]');
+		expect(unpause_line(todo('- [ ] A [paused-until:: 2026-11-20] [importance:: 3]'))).toBe('- [ ] A [importance:: 3]');
 	});
 });

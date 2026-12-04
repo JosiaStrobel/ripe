@@ -24,7 +24,7 @@ function at(line: string, date: string, curve_exponent = 1): Urgency {
 }
 
 describe('interval tasks (after completion)', () => {
-	const line = '- [ ] Gießen [alle:: 6d] [toleranz:: 3d] [zuletzt:: 2026-11-10]';
+	const line = '- [ ] Gießen [every:: 6d] [tolerance:: 3d] [last-done:: 2026-11-10]';
 
 	it('follows the watering example from the concept', () => {
 		expect(at(line, '2026-11-15').visible).toBe(false); // day 5
@@ -36,7 +36,7 @@ describe('interval tasks (after completion)', () => {
 	});
 
 	it('is visible at u = 0 if never done', () => {
-		expect(at('- [ ] Gießen [alle:: 6d] [toleranz:: 3d]', '2026-11-16')).toMatchObject({
+		expect(at('- [ ] Gießen [every:: 6d] [tolerance:: 3d]', '2026-11-16')).toMatchObject({
 			visible: true,
 			u: 0,
 			window: null,
@@ -46,7 +46,7 @@ describe('interval tasks (after completion)', () => {
 
 describe('calendar tasks', () => {
 	// 2026-11-17 is a Tuesday.
-	const line = '- [ ] Müll [jeden:: dienstag] [vorlauf:: 2d] [zuletzt:: 2026-11-10]';
+	const line = '- [ ] Müll [schedule:: dienstag] [lead:: 2d] [last-done:: 2026-11-10]';
 
 	it('appears with lead time and is critical on the day', () => {
 		expect(at(line, '2026-11-14').visible).toBe(false);
@@ -69,14 +69,14 @@ describe('calendar tasks', () => {
 	});
 
 	it('uses the next date from today if never done', () => {
-		const fresh = '- [ ] Müll [jeden:: dienstag]';
+		const fresh = '- [ ] Müll [schedule:: dienstag]';
 		expect(at(fresh, '2026-11-16').visible).toBe(false);
 		expect(at(fresh, '2026-11-17').u).toBe(1);
 	});
 });
 
 describe('deadline tasks', () => {
-	const line = '- [ ] Flug [fällig:: 2026-12-01] [vorlauf:: 3w] [puffer:: 1w]';
+	const line = '- [ ] Flug [due:: 2026-12-01] [lead:: 3w] [buffer:: 1w]';
 
 	it('ripens between lead and buffer', () => {
 		expect(at(line, '2026-11-09').visible).toBe(false);
@@ -87,19 +87,19 @@ describe('deadline tasks', () => {
 	});
 
 	it('is critical on the due date without lead or buffer', () => {
-		const bare = '- [ ] Flug [fällig:: 2026-12-01]';
+		const bare = '- [ ] Flug [due:: 2026-12-01]';
 		expect(at(bare, '2026-11-30').visible).toBe(false);
 		expect(at(bare, '2026-12-01')).toMatchObject({ u: 1, overdue_days: 0 });
 	});
 
 	it('handles a buffer longer than the lead', () => {
-		const odd = '- [ ] Flug [fällig:: 2026-12-01] [vorlauf:: 1d] [puffer:: 1w]';
+		const odd = '- [ ] Flug [due:: 2026-12-01] [lead:: 1d] [buffer:: 1w]';
 		expect(at(odd, '2026-11-24').u).toBe(1);
 	});
 });
 
 describe('aging tasks', () => {
-	const line = '- [ ] Anna [erstellt:: 2026-11-16] [kritisch_nach:: 4d]';
+	const line = '- [ ] Anna [created:: 2026-11-16] [critical-after:: 4d]';
 
 	it('ages from creation', () => {
 		expect(at(line, '2026-11-15').visible).toBe(false);
@@ -116,13 +116,13 @@ describe('common rules', () => {
 	});
 
 	it('hides done tasks', () => {
-		expect(at('- [x] Anna [erstellt:: 2026-11-16] [kritisch_nach:: 4d]', '2026-11-20').visible).toBe(
+		expect(at('- [x] Anna [created:: 2026-11-16] [critical-after:: 4d]', '2026-11-20').visible).toBe(
 			false,
 		);
 	});
 
 	it('hides snoozed tasks until the snooze date', () => {
-		const line = '- [ ] Anna [erstellt:: 2026-11-01] [kritisch_nach:: 4d] [pausiert_bis:: 2026-11-20]';
+		const line = '- [ ] Anna [created:: 2026-11-01] [critical-after:: 4d] [paused-until:: 2026-11-20]';
 		expect(at(line, '2026-11-19').visible).toBe(false);
 		expect(at(line, '2026-11-20')).toMatchObject({ visible: true, u: 1, overdue_days: 15 });
 	});
@@ -155,20 +155,20 @@ describe('hidden_info', () => {
 		hidden_info(todo(line), day(date));
 
 	it('reports when a task becomes visible', () => {
-		const line = '- [ ] Gießen [alle:: 6d] [toleranz:: 3d] [zuletzt:: 2026-11-10]';
+		const line = '- [ ] Gießen [every:: 6d] [tolerance:: 3d] [last-done:: 2026-11-10]';
 		expect(info(line, '2026-11-12')).toEqual({ until: day('2026-11-16'), paused: false });
 		expect(info(line, '2026-11-16')).toBeNull();
 	});
 
 	it('reports snoozed tasks, taking the later of snooze and start', () => {
-		const snoozed = '- [ ] A [erstellt:: 2026-11-01] [kritisch_nach:: 4d] [pausiert_bis:: 2026-11-20]';
+		const snoozed = '- [ ] A [created:: 2026-11-01] [critical-after:: 4d] [paused-until:: 2026-11-20]';
 		expect(info(snoozed, '2026-11-16')).toEqual({ until: day('2026-11-20'), paused: true });
-		const both = '- [ ] F [fällig:: 2026-12-10] [vorlauf:: 1w] [pausiert_bis:: 2026-11-20]';
+		const both = '- [ ] F [due:: 2026-12-10] [lead:: 1w] [paused-until:: 2026-11-20]';
 		expect(info(both, '2026-11-16')).toEqual({ until: day('2026-12-03'), paused: false });
 	});
 
 	it('ignores done and visible tasks', () => {
-		expect(info('- [x] A [fällig:: 2026-12-10] [vorlauf:: 1w]', '2026-11-16')).toBeNull();
+		expect(info('- [x] A [due:: 2026-12-10] [lead:: 1w]', '2026-11-16')).toBeNull();
 		expect(info('- [ ] Irgendwas', '2026-11-16')).toBeNull();
 	});
 });
@@ -186,8 +186,8 @@ describe('start level', () => {
 
 	it('defaults to 1 and is read from the line', () => {
 		expect(start_u(1)).toBe(0);
-		const todo = parse_todo('- [ ] A [startstufe:: 3]', { default_importance: 2 });
+		const todo = parse_todo('- [ ] A [start-level:: 3]', { default_importance: 2 });
 		expect(todo?.start_level).toBe(3);
-		expect(parse_todo('- [ ] A [startstufe:: 9]', { default_importance: 2 })?.errors).toHaveLength(1);
+		expect(parse_todo('- [ ] A [start-level:: 9]', { default_importance: 2 })?.errors).toHaveLength(1);
 	});
 });

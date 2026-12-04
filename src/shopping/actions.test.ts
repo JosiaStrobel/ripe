@@ -5,7 +5,7 @@ import { parse_item, parse_shopping } from './parser';
 
 describe('set_item_state', () => {
 	it('switches between the three list styles', () => {
-		expect(set_item_state('- Milch [gekauft:: 3]', 'listed')).toBe('- [ ] Milch [gekauft:: 3]');
+		expect(set_item_state('- Milch [bought:: 3]', 'listed')).toBe('- [ ] Milch [bought:: 3]');
 		expect(set_item_state('- [ ] Milch', 'checked')).toBe('- [x] Milch');
 		expect(set_item_state('* [x] Milch', 'catalog')).toBe('* Milch');
 	});
@@ -18,11 +18,11 @@ describe('set_item_state', () => {
 });
 
 describe('finish_changes', () => {
-	const file = '## A\n- [x] Milch [gekauft:: 2]\n- [ ] Brot\n- [x] Käse\n- Salz';
+	const file = '## A\n- [x] Milch [bought:: 2]\n- [ ] Brot\n- [x] Käse\n- Salz';
 
 	it('moves checked items to the catalog and counts them', () => {
 		const result = apply_line_changes(file, finish_changes(parse_shopping(file)));
-		expect(result).toBe('## A\n- Milch [gekauft:: 3]\n- [ ] Brot\n- Käse [gekauft:: 1]\n- Salz');
+		expect(result).toBe('## A\n- Milch [bought:: 3]\n- [ ] Brot\n- Käse [bought:: 1]\n- Salz');
 	});
 
 	it('can be reverted', () => {
@@ -39,7 +39,7 @@ describe('finish_changes', () => {
 
 describe('find_item', () => {
 	it('matches names case-insensitively', () => {
-		expect(find_item(parse_shopping('- [ ] Milch [gekauft:: 1]'), ' milch ')?.line_no).toBe(0);
+		expect(find_item(parse_shopping('- [ ] Milch [bought:: 1]'), ' milch ')?.line_no).toBe(0);
 		expect(find_item(parse_shopping('- Milch'), 'Brot')).toBeUndefined();
 	});
 });
