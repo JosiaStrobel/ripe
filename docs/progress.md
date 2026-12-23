@@ -38,7 +38,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 ## Notizen zur letzten Sitzung (2026-12-04, Abend)
 
 - 8c erledigt: Ripe 0.2.0 in den echten Vault kopiert, Befehl hat 20 Stellen umgestellt (19 Todo-Zeilen, `category-order`), `git diff` geprüft, Plugin und Daten in einem Commit gepusht. Tablet und Handy: gepullt, Ripe 0.2.0 läuft.
-- Skill `josias-notes` angepasst (englische Feldnamen), als ZIP in claude.ai hochgeladen.
+- Notiz-Skill angepasst (englische Feldnamen), als ZIP in claude.ai hochgeladen.
 - Plugin-Dateien liegen im echten Vault im Git-Repo: Tablet und Handy bekommen Plugin und Daten mit demselben Pull.
 
 ## Notizen zur Sitzung davor (2026-12-04)

@@ -236,7 +236,7 @@ Formatregeln:
 1. Vorher sind 8a und 8b umgesetzt und im Test-Vault erprobt. Der Befehl ist mehrfach ausführbar und ändert nur, was noch deutsch ist.
 2. Tablet und Handy: alles pushen und Ripe **ausschalten**. Sonst zeigt ein altes Plugin nach dem Pull nur Fehlerzeilen, oder ein neues Plugin sieht noch deutsche Zeilen.
 3. Echter Vault am PC: Git-Stand sauber, Plugin aktualisieren, Befehl ausführen, `git diff` gemeinsam prüfen, committen und pushen.
-4. Danach `format.md` neu schreiben lassen und den Skill `josias-notes` anpassen (Felder für Todos und Einkaufsliste).
+4. Danach `format.md` neu schreiben lassen und den Notiz-Skill anpassen (Felder für Todos und Einkaufsliste).
 5. Tablet und Handy: zuerst das Plugin aktualisieren, dann synchronisieren und Ripe wieder einschalten.
 
 ---
