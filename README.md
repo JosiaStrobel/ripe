@@ -20,6 +20,10 @@ automatisch erzeugt). Diese Datei vor dem Lesen oder Ändern der Listen lesen un
 Den aktuellen Stand immer direkt aus `Todos.md` bzw. `Einkaufen.md` ablesen.
 ```
 
+## Compatibility and feedback
+
+Tested on Linux and Android; iOS, iPadOS, macOS and Windows should work but are untested. Bug reports and feature requests are always welcome: please open an [issue](https://github.com/JosiaStrobel/ripe/issues).
+
 ## Entwicklung
 
 ```bash
